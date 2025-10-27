@@ -4,6 +4,9 @@ import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import AdminLogin from "./pages/AdminLogin";
 import Dashboard from "./pages/Dashboard";
 import PatientBooking from "./pages/PatientBooking";
+import UploadReports from "./pages/UploadReports";
+import ReportGenerator from "./pages/ReportGenerator";
+import RegisteredPatient from "./pages/RegisteredPatient";
 
 // ✅ Protected Route Wrapper
 const ProtectedRoute = ({ children }) => {
@@ -47,6 +50,30 @@ export default function App() {
           element={
             <ProtectedRoute>
               <PatientBooking />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/uploadreports"
+          element={
+            <ProtectedRoute>
+              <UploadReports />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reportgenerator"
+          element={
+            <ProtectedRoute>
+              <ReportGenerator />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/registeredpatient"
+          element={
+            <ProtectedRoute>
+              <RegisteredPatient />
             </ProtectedRoute>
           }
         />

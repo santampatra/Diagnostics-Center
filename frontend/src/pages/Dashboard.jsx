@@ -1,6 +1,5 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import axios from "axios";
 import {
   BarChart,
   Bar,
@@ -10,17 +9,11 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from "recharts";
-import {
-  LogOut,
-  IndianRupee,
-  Search,
-} from "lucide-react";
-import { useNavigate, Link, useLocation } from "react-router-dom";
+import { IndianRupee } from "lucide-react";
+import Header from "../components/Header"; // ✅ Import Header
+import Sidebar from "../components/Sidebar"; // ✅ Import Sidebar
 
 export default function Dashboard() {
-  const navigate = useNavigate();
-  const location = useLocation();
-
   const [dashboardData, setDashboardData] = useState({
     bookings: [],
     chartData: [],
@@ -33,80 +26,50 @@ export default function Dashboard() {
     revenueC: 0,
   });
 
-  const fetchDashboardData = async () => {
-    try {
-      const response = await axios.get("http://localhost:5000/api/dashboard");
-      setDashboardData(response.data);
-    } catch (error) {
-      console.error("Error fetching dashboard data:", error);
-    }
-  };
-
   useEffect(() => {
-    fetchDashboardData();
+    // ✅ STATIC SAMPLE DATA
+    const staticData = {
+      bookings: [
+        { bookingId: "#B1001", tests: "CBC, HB", status: "Paid", amount: 1700 },
+        { bookingId: "#B1002", tests: "LFT, Urine Culture", status: "Unpaid", amount: 1850 },
+        { bookingId: "#B1003", tests: "FBS, PPBS", status: "Paid", amount: 1250 },
+        { bookingId: "#B1004", tests: "Platelet Count", status: "Paid", amount: 700 },
+      ],
+      chartData: [
+        { day: "Mon", value: 8 },
+        { day: "Tue", value: 12 },
+        { day: "Wed", value: 10 },
+        { day: "Thu", value: 15 },
+        { day: "Fri", value: 9 },
+        { day: "Sat", value: 14 },
+        { day: "Sun", value: 7 },
+      ],
+      totalTests: 75,
+      totalCollected: 45000,
+      totalDue: 6500,
+      totalRevenue: 51500,
+      revenueA: 18000,
+      revenueB: 22000,
+      revenueC: 11500,
+    };
+
+    setDashboardData(staticData);
   }, []);
-
-  const handleLogout = () => {
-    localStorage.removeItem("adminAuth");
-    navigate("/");
-  };
-
-  // Sidebar Menu Items
-  const sidebarItems = [
-    { path: "/dashboard", label: "Admin Dashboard", icon: "/icons/admin.png" },
-    { path: "/patientbooking", label: "Patient Booking", icon: "/icons/patient.png" },
-    { path: "/past-history", label: "Past History", icon: "/icons/history.png" },
-    { path: "/upload-reports", label: "Upload Reports", icon: "/icons/upload.png" },
-    { path: "/lab-management", label: "Lab Management", icon: "/icons/lab.png" },
-    { path: "/analysis-finance", label: "Analysis & Finance", icon: "/icons/finance.png" },
-    { path: "/report-generator", label: "Report Generator", icon: "/icons/report.png" },
-  ];
 
   return (
     <div className="min-h-screen bg-[#f6f6f6] font-[Poppins] flex flex-col">
-      {/* HEADER */}
-      <header className="bg-[#004d46] w-full flex justify-between items-center px-8 py-3 shadow-md">
-        <div className="flex items-center space-x-3">
-          <img src="/logo.png" alt="Logo" className="h-8 object-contain" />
-          <h1 className="text-white font-semibold text-base tracking-wide uppercase">
-            RAMKRISHNA DIAGNOSTICS
-          </h1>
-        </div>
-        <div className="bg-white rounded-md flex items-center justify-center w-8 h-8 hover:bg-gray-100 cursor-pointer transition-all">
-          <Search className="text-gray-700" size={16} />
-        </div>
-      </header>
+      {/* ✅ Header */}
+      <Header />
 
-      {/* MAIN SECTION */}
       <div className="flex flex-1 overflow-hidden">
-        {/* SIDEBAR */}
-        <aside className="w-64 bg-white rounded-r-3xl shadow-md flex flex-col justify-between py-8">
-          <nav className="flex flex-col space-y-8 px-8 text-gray-600 text-sm">
-            {sidebarItems.map((item) => (
-              <Link key={item.path} to={item.path}>
-                <SidebarItem
-                  icon={<img src={item.icon} alt="" className="h-6 w-6 opacity-80" />}
-                  label={item.label}
-                  active={location.pathname === item.path}
-                />
-              </Link>
-            ))}
-          </nav>
-
-          <button
-            onClick={handleLogout}
-            className="flex items-center justify-center space-x-2 text-[#004d46] hover:bg-[#e8f5f3] py-2 mx-6 rounded-md mt-10 transition-all"
-          >
-            <LogOut size={18} />
-            <span className="text-sm font-medium">Logout</span>
-          </button>
-        </aside>
+        {/* ✅ Sidebar */}
+        <Sidebar />
 
         {/* MAIN CONTENT */}
         <main className="flex-1 overflow-y-auto p-8 space-y-8">
-          {/* TOP SECTION: BOOKINGS + CHART */}
+          {/* BOOKINGS + CHART SECTION */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-            {/* TODAY'S BOOKINGS */}
+            {/* TODAY’S BOOKINGS */}
             <div className="bg-white rounded-3xl shadow p-6">
               <h2 className="text-[#00b3a4] text-xl font-semibold mb-4">
                 Today’s Bookings
@@ -132,22 +95,17 @@ export default function Dashboard() {
                           <td className="py-2">{b.tests}</td>
                           <td
                             className={`py-2 font-medium ${
-                              b.status === "Paid"
-                                ? "text-green-600"
-                                : "text-red-500"
+                              b.status === "Paid" ? "text-green-600" : "text-red-500"
                             }`}
                           >
                             {b.status}
                           </td>
-                          <td className="py-2">{b.amount}</td>
+                          <td className="py-2">{b.amount} Rs</td>
                         </tr>
                       ))
                     ) : (
                       <tr>
-                        <td
-                          colSpan="4"
-                          className="text-center py-4 text-gray-500"
-                        >
+                        <td colSpan="4" className="text-center py-4 text-gray-500">
                           No bookings available
                         </td>
                       </tr>
@@ -171,21 +129,15 @@ export default function Dashboard() {
 
               <div className="flex justify-around text-white mt-4 text-sm">
                 <div>
-                  <p className="text-lg font-bold">
-                    {dashboardData.totalTests}
-                  </p>
+                  <p className="text-lg font-bold">{dashboardData.totalTests}</p>
                   <p>Total Tests</p>
                 </div>
                 <div>
-                  <p className="text-lg font-bold">
-                    {dashboardData.totalCollected} Rs
-                  </p>
+                  <p className="text-lg font-bold">{dashboardData.totalCollected} Rs</p>
                   <p>Total Collected</p>
                 </div>
                 <div>
-                  <p className="text-lg font-bold">
-                    {dashboardData.totalDue} Rs
-                  </p>
+                  <p className="text-lg font-bold">{dashboardData.totalDue} Rs</p>
                   <p>Total Due</p>
                 </div>
               </div>
@@ -201,18 +153,9 @@ export default function Dashboard() {
               </h3>
               <p className="text-sm opacity-90">Total Revenue This Month</p>
             </div>
-            <RevenueCard
-              label="Total revenue from Lab A"
-              amount={dashboardData.revenueA}
-            />
-            <RevenueCard
-              label="Total revenue from Lab B"
-              amount={dashboardData.revenueB}
-            />
-            <RevenueCard
-              label="Total revenue from Lab C"
-              amount={dashboardData.revenueC}
-            />
+            <RevenueCard label="Total revenue from Lab A" amount={dashboardData.revenueA} />
+            <RevenueCard label="Total revenue from Lab B" amount={dashboardData.revenueB} />
+            <RevenueCard label="Total revenue from Lab C" amount={dashboardData.revenueC} />
           </div>
         </main>
       </div>
@@ -220,18 +163,7 @@ export default function Dashboard() {
   );
 }
 
-/* Reusable Components */
-const SidebarItem = ({ icon, label, active }) => (
-  <div
-    className={`flex items-center space-x-3 cursor-pointer hover:text-[#00b3a4] transition ${
-      active ? "text-[#00b3a4] font-semibold" : ""
-    }`}
-  >
-    <span>{icon}</span>
-    <span>{label}</span>
-  </div>
-);
-
+/* ✅ Revenue Card Component */
 const RevenueCard = ({ label, amount }) => (
   <div className="bg-white rounded-2xl p-6 text-center shadow">
     <h3 className="text-[#00b3a4] text-xl font-bold">{amount} Rs</h3>
