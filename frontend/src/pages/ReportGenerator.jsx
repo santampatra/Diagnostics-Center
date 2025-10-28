@@ -60,7 +60,7 @@ export default function ReportGenerator() {
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-50 font-[Raleway]">
+    <div className="flex min-h-screen bg-gray-50 font-century">
       {/* HEADER */}
       <div className="fixed top-0 left-0 w-full z-20">
         <Header showLogout />

@@ -27,7 +27,7 @@ export default function DoctorLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-100 flex flex-col font-[Raleway]">
+    <div className="min-h-screen bg-gray-100 flex flex-col font-century">
 
       {/* HEADER */}
       <header className="bg-white shadow-md py-4 px-8 flex items-center justify-center sm:justify-start">
