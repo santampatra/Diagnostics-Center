@@ -1,65 +1,82 @@
 "use client";
-import React from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LogOut } from "lucide-react";
+import React, { useState, useEffect } from "react";
+import { Users, FilePlus2, Bell, FileBarChart2 } from "lucide-react";
+import { useNavigate, useLocation } from "react-router-dom";
 
 export default function Sidebar() {
-  const location = useLocation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [active, setActive] = useState("");
 
-  const sidebarItems = [
-    { path: "/dashboard", label: "Admin Dashboard", icon: "/icons/admin.png" },
-    { path: "/patientbooking", label: "Patient Booking", icon: "/icons/patient.png" },
-    { path: "/past-history", label: "Past History", icon: "/icons/history.png" },
-    { path: "/uploadreports", label: "Upload Reports", icon: "/icons/upload.png" },
-    { path: "/lab-management", label: "Lab Management", icon: "/icons/lab.png" },
-    { path: "/analysis-finance", label: "Analysis & Finance", icon: "/icons/finance.png" },
-    { path: "/reportgenerator", label: "Report Generator", icon: "/icons/report.png" },
+  // ✅ Set active item based on current route
+  useEffect(() => {
+    if (location.pathname.startsWith("/allpatients")) setActive("patients");
+    else if (location.pathname.startsWith("/add-patient")) setActive("add-patient");
+    else if (location.pathname.startsWith("/notifications")) setActive("notifications");
+    else if (location.pathname.startsWith("/reports")) setActive("reports");
+  }, [location.pathname]);
+
+  // ✅ Define sidebar menu items
+  const menuItems = [
+    {
+      key: "patients",
+      label: "All Patients",
+      icon: <Users size={20} />,
+      path: "/allpatients",
+    },
+    {
+      key: "add-patient",
+      label: "Add Patient",
+      icon: <FilePlus2 size={20} />,
+      path: "/addpatient",
+    },
+    {
+      key: "notifications",
+      label: "Notifications",
+      icon: <Bell size={20} />,
+      path: "/notifications",
+    },
+    {
+      key: "financialreports",
+      label: "Report Generator",
+      icon: <FileBarChart2 size={20} />,
+      path: "/financialreports",
+    },
   ];
 
-  // ✅ Logout Function
-  const handleLogout = () => {
-    localStorage.removeItem("adminAuth");
-    navigate("/"); // redirect to login
+  // ✅ Handle click to navigate
+  const handleSelect = (item) => {
+    setActive(item.key);
+    navigate(item.path);
   };
 
   return (
-    <aside className="w-64 bg-white rounded-r-3xl shadow-md flex flex-col justify-between py-8">
-      {/* Sidebar Items */}
-      <nav className="flex flex-col space-y-8 px-8 text-gray-700 text-sm">
-        {sidebarItems.map((item) => (
-          <Link key={item.path} to={item.path}>
-            <SidebarItem
-              icon={item.icon}
-              label={item.label}
-              active={location.pathname === item.path}
-            />
-          </Link>
+    <aside
+      className="fixed top-[64px] left-0 w-60 bg-white shadow-md h-[calc(100vh-64px)] overflow-y-auto font-[Raleway] transition-all duration-300"
+    >
+      <div className="flex flex-col space-y-5 w-full px-4 py-6">
+        {menuItems.map((item) => (
+          <button
+            key={item.key}
+            onClick={() => handleSelect(item)}
+            className={`flex items-center space-x-3 w-full text-left px-3 py-2 rounded-md transition-all duration-200
+              ${
+                active === item.key
+                  ? "bg-[#00b3a4] text-white shadow-sm"
+                  : "text-gray-600 hover:text-[#00b3a4] hover:bg-gray-50"
+              }`}
+          >
+            <span
+              className={`${
+                active === item.key ? "text-white" : "text-gray-500"
+              }`}
+            >
+              {item.icon}
+            </span>
+            <span className="text-sm font-medium">{item.label}</span>
+          </button>
         ))}
-      </nav>
-
-      {/* Logout Button */}
-      <div className="px-8 mt-8">
-        <button
-          onClick={handleLogout}
-          className="w-full flex items-center justify-center space-x-2 text-[#004d46] hover:bg-[#e8f5f3] py-2 rounded-md transition-all"
-        >
-          <LogOut size={18} />
-          <span className="text-sm font-medium">Logout</span>
-        </button>
       </div>
     </aside>
   );
 }
-
-/* Sidebar Item Component */
-const SidebarItem = ({ icon, label, active }) => (
-  <div
-    className={`flex items-center space-x-3 cursor-pointer transition ${
-      active ? "text-[#00b3a4] font-semibold" : "text-gray-600 hover:text-[#00b3a4]"
-    }`}
-  >
-    <img src={icon} alt={label} className="h-5 w-5 opacity-80" />
-    <span>{label}</span>
-  </div>
-);

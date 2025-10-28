@@ -2,14 +2,12 @@
 import React, { useState } from "react";
 import { UserCog } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import Header from "../components/Header"; // ✅ Import shared header component
 
-export default function AdminLogin() {
-  const [adminId, setAdminId] = useState("");
+export default function DoctorLogin() {
+  const [doctorId, setDoctorId] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-
   const navigate = useNavigate();
 
   const handleLogin = (e) => {
@@ -17,31 +15,44 @@ export default function AdminLogin() {
     setLoading(true);
     setMessage("");
 
-    // ✅ Simulate login without backend
     setTimeout(() => {
-      if (adminId === "abcd" && password === "1234") {
-        localStorage.setItem("adminAuth", "true"); // Save login session
-        navigate("/dashboard"); // Redirect to Dashboard
+      if (doctorId === "abcd" && password === "1234") {
+        localStorage.setItem("doctorAuth", "true");
+        navigate("/allpatients");
       } else {
-        setMessage("Invalid Admin ID or Password");
+        setMessage("Invalid Doctor ID or Password");
       }
       setLoading(false);
     }, 800);
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col font-[Raleway]">
-      {/* ✅ Use common Header */}
-      <Header />
+    <div className="min-h-screen bg-gray-100 flex flex-col font-[Raleway]">
+
+      {/* HEADER */}
+      <header className="bg-white shadow-md py-4 px-8 flex items-center justify-center sm:justify-start">
+        <div className="flex items-center space-x-3">
+          <img
+            src="/doctoricon.png" // <-- Replace with your logo path
+            className="w-10 h-10"
+          />
+          <div className="flex flex-col leading-tight">
+            <h1 className="text-gray-800 text-xl sm:text-2xl font-semibold tracking-wide">
+              Doctor Consultation
+            </h1>
+          </div>
+        </div>
+      </header>
 
       {/* MAIN LOGIN SECTION */}
-      <main className="flex flex-1 justify-center items-center bg-white px-4 py-10 sm:py-16">
-        <div className="bg-[#00b3a4] w-full max-w-5xl rounded-3xl shadow-xl text-center py-10 sm:py-16 px-6 sm:px-10 md:px-16 flex flex-col items-center justify-center transition-all duration-300">
+      <main className="flex flex-1 justify-center items-center px-4 py-10 sm:py-16">
+        <div className="bg-[#00b3a4] w-full max-w-5xl rounded-3xl shadow-2xl text-center py-10 sm:py-16 px-6 sm:px-10 md:px-16 flex flex-col items-center justify-center transition-all duration-300">
+          
           {/* ICON + TITLE */}
           <div className="flex justify-center items-center space-x-3 sm:space-x-4 mb-8 sm:mb-10">
             <UserCog className="text-white" size={44} />
             <h2 className="text-white text-3xl sm:text-5xl md:text-6xl font-light tracking-wide">
-              Admin Login
+              Doctor Login
             </h2>
           </div>
 
@@ -52,9 +63,9 @@ export default function AdminLogin() {
           >
             <input
               type="text"
-              placeholder="Enter Admin ID"
-              value={adminId}
-              onChange={(e) => setAdminId(e.target.value)}
+              placeholder="Enter Doctor Id"
+              value={doctorId}
+              onChange={(e) => setDoctorId(e.target.value)}
               className="w-64 sm:w-80 md:w-96 p-3 rounded-full bg-white text-gray-800 placeholder-gray-500 shadow-sm focus:outline-none focus:ring-2 focus:ring-[#004d46] transition-all"
               required
             />
@@ -80,7 +91,7 @@ export default function AdminLogin() {
 
           {/* MESSAGE */}
           {message && (
-            <p className="mt-6 text-white/80 bg-white/10 px-3 py-2 rounded-md w-64 sm:w-80 md:w-96 mx-auto text-xs sm:text-sm">
+            <p className="mt-6 text-white/90 bg-white/10 px-4 py-2 rounded-md w-64 sm:w-80 md:w-96 mx-auto text-xs sm:text-sm">
               {message}
             </p>
           )}

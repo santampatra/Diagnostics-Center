@@ -1,84 +1,87 @@
 "use client";
 import React from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
-import AdminLogin from "./pages/AdminLogin";
-import Dashboard from "./pages/Dashboard";
-import PatientBooking from "./pages/PatientBooking";
-import UploadReports from "./pages/UploadReports";
+import DoctorLogin from "./pages/DoctorLogin";
+import AllPatients from "./pages/AllPatients";
+import PatientProfile from "./pages/PatientProfile";
+import AddPatient from "./pages/AddPatient";
+import Notifications from "./pages/Notifications";
 import ReportGenerator from "./pages/ReportGenerator";
-import RegisteredPatient from "./pages/RegisteredPatient";
 
-// ✅ Protected Route Wrapper
+// ✅ Protected Route Wrapper — only logged-in doctors can access
 const ProtectedRoute = ({ children }) => {
-  const adminAuth = localStorage.getItem("adminAuth");
-  return adminAuth ? children : <Navigate to="/" replace />;
+  const doctorAuth = localStorage.getItem("doctorAuth");
+  return doctorAuth ? children : <Navigate to="/" replace />;
 };
 
-// ✅ Redirect if already logged in
+// ✅ Public Route Wrapper — redirect if already logged in
 const PublicRoute = ({ children }) => {
-  const adminAuth = localStorage.getItem("adminAuth");
-  return adminAuth ? <Navigate to="/dashboard" replace /> : children;
+  const doctorAuth = localStorage.getItem("doctorAuth");
+  return doctorAuth ? <Navigate to="/allpatients" replace /> : children;
 };
 
 export default function App() {
   const location = useLocation();
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-gray-50">
       <Routes location={location} key={location.pathname}>
-        {/* 🟩 Admin Login (Public Route) */}
+        
+        {/* 🟩 Doctor Login (Public Route) */}
         <Route
           path="/"
           element={
             <PublicRoute>
-              <AdminLogin />
+              <DoctorLogin />
             </PublicRoute>
           }
         />
 
-        {/* 🟩 Dashboard (Protected Route) */}
+        {/* 🟩 All Patients Page (Protected Route) */}
         <Route
-          path="/dashboard"
+          path="/allpatients"
           element={
             <ProtectedRoute>
-              <Dashboard />
+              <AllPatients />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* 🟩 Dynamic Patient Profile Page (Protected Route) */}
+        <Route
+          path="/patient/:id"
+          element={
+            <ProtectedRoute>
+              <PatientProfile />
             </ProtectedRoute>
           }
         />
         <Route
-          path="/patientbooking"
+          path="/addpatient"
           element={
             <ProtectedRoute>
-              <PatientBooking />
+              <AddPatient />
             </ProtectedRoute>
           }
         />
         <Route
-          path="/uploadreports"
+          path="/notifications"
           element={
             <ProtectedRoute>
-              <UploadReports />
+              <Notifications />
             </ProtectedRoute>
           }
         />
         <Route
-          path="/reportgenerator"
+          path="/financialreports"
           element={
             <ProtectedRoute>
               <ReportGenerator />
             </ProtectedRoute>
           }
         />
-        <Route
-          path="/registeredpatient"
-          element={
-            <ProtectedRoute>
-              <RegisteredPatient />
-            </ProtectedRoute>
-          }
-        />
 
-        {/* 🟩 Redirect for Undefined Routes */}
+        {/* 🟥 Fallback for undefined routes */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>

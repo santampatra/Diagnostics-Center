@@ -1,330 +1,233 @@
 "use client";
-import React, { useState } from "react";
-import { Search, Plus } from "lucide-react";
+import React, { useEffect, useState } from "react";
 import Header from "../components/Header";
 import Sidebar from "../components/Sidebar";
+import { Calendar, FileSpreadsheet } from "lucide-react";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Cell,
+  Legend,
+} from "recharts";
 
 export default function ReportGenerator() {
-  const [patientId, setPatientId] = useState("");
-  const [patientDetails, setPatientDetails] = useState(null);
-  const [tests, setTests] = useState([]);
+  const [month, setMonth] = useState("");
+  const [year, setYear] = useState("");
+  const [exporting, setExporting] = useState(false);
+  const [message, setMessage] = useState("");
+  const [analyticsData, setAnalyticsData] = useState([]);
 
-  // 🔹 Mock Patient Data
-  const mockData = {
-    P1001: {
-      fullName: "John Doe",
-      gender: "Male",
-      dob: "11/02/2004",
-      age: "21",
-      bloodGroup: "O+",
-      address: "Kolkata, NewTown, DG Block 101, 700156",
-      email: "john.doe@gmail.com",
-      phone: "7435937213",
-    },
-    P1002: {
-      fullName: "Priya Sen",
-      gender: "Female",
-      dob: "03/05/2003",
-      age: "22",
-      bloodGroup: "A+",
-      address: "Salt Lake, Kolkata",
-      email: "priya.sen@gmail.com",
-      phone: "9876543210",
-    },
-    P1003: {
-      fullName: "Ayan Chakraborty",
-      gender: "Male",
-      dob: "07/08/2002",
-      age: "23",
-      bloodGroup: "B+",
-      address: "Howrah, WB, India",
-      email: "ayan.chakraborty@gmail.com",
-      phone: "9334567890",
-    },
-  };
-
-  // 🔹 Test Data Options
-  const testOptions = {
-    "Liver Function Test": [
-      { name: "SERUM BILIRUBIN TOTAL", code: "LFT01" },
-      { name: "SERUM BILIRUBIN CONJ", code: "LFT02" },
-      { name: "SERUM PROTEIN", code: "LFT03" },
-    ],
-    "Kidney Function Test": [
-      { name: "SERUM CREATININE", code: "KFT01" },
-      { name: "BLOOD UREA", code: "KFT02" },
-    ],
-    "Thyroid Test": [
-      { name: "TSH", code: "TH01" },
-      { name: "T3", code: "TH02" },
-      { name: "T4", code: "TH03" },
-    ],
-  };
-
-  const resultOptions = ["Normal", "High", "Low", "Positive", "Negative"];
-  const unitOptions = ["mg/dL", "g/L", "IU/L"];
-  const methodOptions = ["BIO REF INTV", "ELISA", "PCR", "Spectrometry"];
-
-  // ✅ Search Handler
-  const handleSearch = () => {
-    if (!patientId.trim()) {
-      alert("Please enter a valid Patient ID");
-      return;
-    }
-
-    const details = mockData[patientId.toUpperCase()];
-    if (details) {
-      setPatientDetails(details);
-    } else {
-      alert("No record found for this Patient ID!");
-      setPatientDetails(null);
-      setTests([]); // Clear previous test data
-    }
-  };
-
-  // ✅ Add Test
-  const handleAddTest = () => {
-    setTests([
-      ...tests,
-      {
-        category: "",
-        name: "",
-        code: "",
-        result: "",
-        unit: "",
-        method: "",
-      },
+  // ✅ (Future Integration)
+  // Replace with your backend API later
+  useEffect(() => {
+    setAnalyticsData([
+      { name: "Total Patients", value: 2148 },
+      { name: "New Patients (Month)", value: 53 },
+      { name: "New Patients (Year)", value: 589 },
+      { name: "Revenue (Month)", value: 1654 },
+      { name: "Revenue (Year)", value: 2796 },
+      { name: "Pending Payments", value: 1040 },
     ]);
-  };
+  }, []);
 
-  // ✅ Change Handler for Dropdowns
-  const handleTestChange = (index, field, value) => {
-    const updated = [...tests];
-    updated[index][field] = value;
-
-    if (field === "name" && updated[index].category) {
-      const selected = testOptions[updated[index].category]?.find(
-        (t) => t.name === value
-      );
-      updated[index].code = selected?.code || "";
-    }
-
-    setTests(updated);
-  };
-
-  // ✅ Generate Report
-  const handleGenerateReport = () => {
-    if (tests.length === 0) {
-      alert("Please add at least one test before generating report!");
+  // ✅ Handle Excel export
+  const handleExport = async () => {
+    if (!month || !year) {
+      setMessage("⚠️ Please select both month and year.");
       return;
     }
-    alert("✅ Report Generated Successfully!");
+
+    setExporting(true);
+    setMessage("");
+
+    try {
+      // Future API integration
+      // await fetch("http://localhost:5000/api/reports/export", { ... })
+
+      setTimeout(() => {
+        setExporting(false);
+        setMessage(`✅ Report exported successfully for ${month}, ${year}!`);
+      }, 1000);
+    } catch {
+      setMessage("❌ Export failed. Please try again.");
+      setExporting(false);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-[#f6f6f6] font-[Poppins] flex flex-col">
-      <Header />
+    <div className="flex min-h-screen bg-gray-50 font-[Raleway]">
+      {/* HEADER */}
+      <div className="fixed top-0 left-0 w-full z-20">
+        <Header showLogout />
+      </div>
 
-      <div className="flex flex-1">
+      {/* SIDEBAR */}
+      <div className="fixed top-[64px] left-0 w-60 h-[calc(100vh-64px)] bg-white shadow-md overflow-y-auto">
         <Sidebar />
+      </div>
 
-        <main className="flex-1 p-10 space-y-6">
-          <div className="bg-white rounded-3xl shadow p-8">
-            <h2 className="text-[#00b3a4] text-2xl font-semibold mb-6">
-              Report Generator
-            </h2>
+      {/* MAIN CONTENT */}
+      <div className="flex-1 ml-60 mt-[64px] p-8 flex flex-col md:flex-row gap-8 justify-between">
+        {/* LEFT - ANALYTICS CARD */}
+        <div className="bg-white rounded-3xl shadow-xl p-8 w-full md:w-[60%] transition-all hover:shadow-2xl">
+          <h2 className="text-[#00b3a4] text-2xl font-semibold mb-6 tracking-wide">
+            Analytics Overview
+          </h2>
 
-            {/* 🔍 Search Section */}
-            <div className="flex items-center gap-3 mb-6">
-              <div className="relative w-80">
-                <Search
-                  size={18}
-                  className="absolute left-3 top-2.5 text-gray-500"
-                />
-                <input
-                  type="text"
-                  placeholder="Enter Patient ID"
-                  value={patientId}
-                  onChange={(e) => setPatientId(e.target.value)}
-                  className="w-full pl-10 pr-4 py-2 rounded-full border border-gray-300 text-sm focus:ring-2 focus:ring-[#00b3a4] outline-none"
-                />
-              </div>
-              <button
-                onClick={handleSearch}
-                className="bg-[#00b3a4] hover:bg-[#009c8f] text-white px-5 py-2 rounded-md text-sm transition"
+          {/* BEAUTIFIED CHART */}
+          <div className="h-[400px] w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart
+                data={analyticsData}
+                margin={{ top: 10, right: 30, left: 10, bottom: 60 }}
               >
-                Search
-              </button>
-            </div>
+                <defs>
+                  <linearGradient id="tealGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#00d5c0" stopOpacity={0.9} />
+                    <stop offset="100%" stopColor="#00b3a4" stopOpacity={0.9} />
+                  </linearGradient>
+                </defs>
 
-            {/* 🧾 Patient Info */}
-            {patientDetails && (
-              <div className="bg-[#00b3a4] text-white p-6 rounded-md w-full md:w-[90%] mx-auto space-y-2 text-sm mb-8">
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                  <p>
-                    <span className="bg-white/20 px-2 py-0.5 rounded text-xs">
-                      Patient ID
-                    </span>{" "}
-                    {patientId.toUpperCase()}
-                  </p>
-                  <p>
-                    <span className="bg-white/20 px-2 py-0.5 rounded text-xs">
-                      Full Name
-                    </span>{" "}
-                    {patientDetails.fullName}
-                  </p>
-                  <p>
-                    <span className="bg-white/20 px-2 py-0.5 rounded text-xs">
-                      Gender
-                    </span>{" "}
-                    {patientDetails.gender}
-                  </p>
-                  <p>
-                    <span className="bg-white/20 px-2 py-0.5 rounded text-xs">
-                      DOB
-                    </span>{" "}
-                    {patientDetails.dob}
-                  </p>
-                  <p>
-                    <span className="bg-white/20 px-2 py-0.5 rounded text-xs">
-                      Age
-                    </span>{" "}
-                    {patientDetails.age}
-                  </p>
-                  <p>
-                    <span className="bg-white/20 px-2 py-0.5 rounded text-xs">
-                      Blood Group
-                    </span>{" "}
-                    {patientDetails.bloodGroup}
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* 🧪 Test Section */}
-            <div className="border border-[#00b3a4] rounded-3xl shadow-sm p-6 mt-4">
-              <div className="flex justify-between items-center mb-6">
-                <h2 className="text-[#00b3a4] text-xl font-semibold">
-                  Test Informations
-                </h2>
-
-                {/* ✅ Add Test Button Enabled Only After Valid Search */}
-                <button
-                  onClick={handleAddTest}
-                  disabled={!patientDetails}
-                  className={`px-5 py-2 rounded-md flex items-center gap-2 text-sm transition ${
-                    patientDetails
-                      ? "bg-[#00b3a4] text-white hover:bg-[#009c8f]"
-                      : "bg-gray-300 text-gray-500 cursor-not-allowed"
-                  }`}
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis
+                  dataKey="name"
+                  tick={{ fontSize: 12, fill: "#4b5563" }}
+                  interval={0}
+                  angle={-25}
+                  textAnchor="end"
+                  height={60}
+                />
+                <YAxis
+                  tick={{ fontSize: 12, fill: "#4b5563" }}
+                  tickFormatter={(v) =>
+                    v >= 1000 ? `${(v / 1000).toFixed(0)}k` : v
+                  }
+                />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: "white",
+                    border: "1px solid #e5e7eb",
+                    borderRadius: "8px",
+                    boxShadow: "0 4px 10px rgba(0,0,0,0.05)",
+                    fontSize: "12px",
+                    color: "#333",
+                  }}
+                  cursor={{ fill: "rgba(0,179,164,0.05)" }}
+                />
+                <Legend
+                  wrapperStyle={{
+                    paddingTop: "10px",
+                    fontSize: "12px",
+                  }}
+                />
+                <Bar
+                  dataKey="value"
+                  fill="url(#tealGradient)"
+                  radius={[10, 10, 0, 0]}
+                  barSize={40}
                 >
-                  Add Test <Plus size={16} />
-                </button>
-              </div>
-
-              {/* Dynamic Test Rows */}
-              {tests.map((test, index) => (
-                <div
-                  key={index}
-                  className="grid grid-cols-6 gap-3 mb-4 border border-[#00b3a4]/40 rounded-xl p-3"
-                >
-                  {/* Test Category */}
-                  <select
-                    value={test.category}
-                    onChange={(e) =>
-                      handleTestChange(index, "category", e.target.value)
-                    }
-                    className="rounded-full border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00b3a4]"
-                  >
-                    <option value="">Select Category</option>
-                    {Object.keys(testOptions).map((cat) => (
-                      <option key={cat}>{cat}</option>
-                    ))}
-                  </select>
-
-                  {/* Test Name */}
-                  <select
-                    value={test.name}
-                    onChange={(e) =>
-                      handleTestChange(index, "name", e.target.value)
-                    }
-                    disabled={!test.category}
-                    className="rounded-full border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00b3a4]"
-                  >
-                    <option value="">Select Test</option>
-                    {test.category &&
-                      testOptions[test.category]?.map((t) => (
-                        <option key={t.name}>{t.name}</option>
-                      ))}
-                  </select>
-
-                  {/* Test Code */}
-                  <input
-                    type="text"
-                    placeholder="Code"
-                    value={test.code}
-                    readOnly
-                    className="rounded-full border border-gray-300 px-3 py-2 text-sm bg-gray-100"
-                  />
-
-                  {/* Result */}
-                  <select
-                    value={test.result}
-                    onChange={(e) =>
-                      handleTestChange(index, "result", e.target.value)
-                    }
-                    className="rounded-full border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00b3a4]"
-                  >
-                    <option value="">Result</option>
-                    {resultOptions.map((r) => (
-                      <option key={r}>{r}</option>
-                    ))}
-                  </select>
-
-                  {/* Unit */}
-                  <select
-                    value={test.unit}
-                    onChange={(e) =>
-                      handleTestChange(index, "unit", e.target.value)
-                    }
-                    className="rounded-full border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00b3a4]"
-                  >
-                    <option value="">Unit</option>
-                    {unitOptions.map((u) => (
-                      <option key={u}>{u}</option>
-                    ))}
-                  </select>
-
-                  {/* Method */}
-                  <select
-                    value={test.method}
-                    onChange={(e) =>
-                      handleTestChange(index, "method", e.target.value)
-                    }
-                    className="rounded-full border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-[#00b3a4]"
-                  >
-                    <option value="">Method</option>
-                    {methodOptions.map((m) => (
-                      <option key={m}>{m}</option>
-                    ))}
-                  </select>
-                </div>
-              ))}
-
-              {/* Generate Button */}
-              {tests.length > 0 && (
-                <div className="flex justify-end mt-6">
-                  <button
-                    onClick={handleGenerateReport}
-                    className="bg-[#00b3a4] text-white px-6 py-2 rounded-md hover:bg-[#009c8f] transition"
-                  >
-                    Generate →
-                  </button>
-                </div>
-              )}
-            </div>
+                  {analyticsData.map((entry, index) => (
+                    <Cell
+                      key={`cell-${index}`}
+                      fill={
+                        entry.name === "Pending Payments"
+                          ? "#ff6b6b"
+                          : "url(#tealGradient)"
+                      }
+                    />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
           </div>
-        </main>
+        </div>
+
+        {/* RIGHT - EXPORT CARD */}
+        <div className="bg-[#00b3a4] rounded-3xl shadow-lg p-8 w-full md:w-[35%] text-white">
+          <h2 className="text-2xl font-semibold mb-3">Export Reports</h2>
+          <p className="text-white/90 text-sm mb-6 leading-relaxed">
+            Download diagnostic, billing, and financial summaries in Excel
+            format for backup or reporting purposes.
+          </p>
+
+          {/* Select Inputs */}
+          <div className="space-y-4">
+            <div className="relative">
+              <Calendar
+                className="absolute left-3 top-2.5 text-gray-400"
+                size={18}
+              />
+              <select
+                value={month}
+                onChange={(e) => setMonth(e.target.value)}
+                className="w-full pl-9 pr-3 py-2 rounded-full bg-white text-gray-800 text-sm focus:ring-2 focus:ring-[#004d46] focus:outline-none shadow-sm"
+              >
+                <option value="">Select Month</option>
+                {[
+                  "January",
+                  "February",
+                  "March",
+                  "April",
+                  "May",
+                  "June",
+                  "July",
+                  "August",
+                  "September",
+                  "October",
+                  "November",
+                  "December",
+                ].map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="relative">
+              <Calendar
+                className="absolute left-3 top-2.5 text-gray-400"
+                size={18}
+              />
+              <select
+                value={year}
+                onChange={(e) => setYear(e.target.value)}
+                className="w-full pl-9 pr-3 py-2 rounded-full bg-white text-gray-800 text-sm focus:ring-2 focus:ring-[#004d46] focus:outline-none shadow-sm"
+              >
+                <option value="">Select Year</option>
+                {["2023", "2024", "2025"].map((y) => (
+                  <option key={y} value={y}>
+                    {y}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Export Button */}
+            <button
+              onClick={handleExport}
+              disabled={exporting}
+              className={`${
+                exporting ? "opacity-70 cursor-not-allowed" : ""
+              } bg-[#004d46] hover:bg-[#003a36] text-white w-full py-2.5 rounded-md text-sm font-medium shadow-md flex items-center justify-center space-x-2 transition-all`}
+            >
+              <FileSpreadsheet size={16} />
+              <span>{exporting ? "Exporting..." : "Export To Excel"}</span>
+            </button>
+          </div>
+
+          {/* Message */}
+          {message && (
+            <p className="mt-6 bg-white/10 text-white text-sm px-4 py-2 rounded-md text-center">
+              {message}
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
